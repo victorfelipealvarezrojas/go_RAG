@@ -29,6 +29,7 @@ func RunREPL(ctx context.Context, client *llm.Client, opts Options) error {
 
 	for {
 		fmt.Print("\n> ")
+		// in.Scan crea una esperando para que el usuario ingrese un mensaje en la terminal.
 		if !in.Scan() {
 			if err := in.Err(); err != nil {
 				return fmt.Errorf("failed to read input: %w", err)
@@ -38,6 +39,7 @@ func RunREPL(ctx context.Context, client *llm.Client, opts Options) error {
 
 		input := strings.TrimSpace(in.Text())
 		if input == "" {
+			fmt.Println("Please enter a message or type 'exit' to quit.")
 			continue
 		}
 
@@ -50,11 +52,11 @@ func RunREPL(ctx context.Context, client *llm.Client, opts Options) error {
 		spin := startSpinner("Thinking...")
 		var stopOnce sync.Once
 		reply, err := client.ChatStream(ctx, history, func(s string) {
-			stopOnce.Do(spin.Stop)
+			stopOnce.Do(spin.StopChan)
 			fmt.Print(s)
 		})
 
-		stopOnce.Do(spin.Stop)
+		stopOnce.Do(spin.StopChan)
 		fmt.Println()
 
 		if err != nil {
@@ -88,7 +90,7 @@ func startSpinner(label string) *spinner {
 		for {
 			select {
 			case <-s.stop:
-				fmt.Printf("\r\033[K]")
+				fmt.Printf("\r\033[K]") // elimina la línea actual en la terminal para limpiar el spinner.
 				return
 			case <-t.C:
 				fmt.Printf("\r%s %s", frames[i%len(frames)], label)
@@ -100,9 +102,9 @@ func startSpinner(label string) *spinner {
 	return s
 }
 
-func (s *spinner) Stop() {
+func (s *spinner) StopChan() {
 	s.once.Do(func() { close(s.stop) })
-	<-s.done
+	<-s.done // Espera a que la goroutine del spinner termine antes de continuar. (bloquea la ejecución hasta que el spinner haya terminado de imprimir y limpiar la línea en la terminal).
 }
 
 func seedHistory(path string) ([]llm.Message, error) {

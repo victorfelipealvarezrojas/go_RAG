@@ -39,7 +39,7 @@ func New(cfg config.Config) *Client {
 func (c *Client) ChatStream(ctx context.Context, messages []Message, onDelta func(string)) (Message, error) {
 	stream := c.sdk.Chat.Completions.NewStreaming(ctx, openai.ChatCompletionNewParams{
 		Model:    c.cfg.Model,
-		Messages: toSDKMessages(messages),
+		Messages: toSDKMessages(messages), // convierte los mensajes de tipo Message a openai.ChatCompletionMessageParamUnion para que sean compatibles con la API de OpenAI.
 	})
 
 	defer stream.Close()
