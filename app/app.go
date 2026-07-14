@@ -34,6 +34,7 @@ func Run(ctx context.Context, cfg config.Config) error {
 	})
 }
 
+// cnn a bd postgres y migracion inicial
 func openStore(ctx context.Context, cfg config.Config) (vector.Store, error) {
 
 	if cfg.DatabaseURL == "" {
@@ -41,7 +42,7 @@ func openStore(ctx context.Context, cfg config.Config) (vector.Store, error) {
 	}
 
 	s, err := pgvector.NewStore(ctx, pgvector.Options{
-		DSN:          cfg.BaseUrl,
+		DSN:          cfg.DatabaseURL,
 		EmbeddingDim: cfg.EmbeddingDim,
 	})
 

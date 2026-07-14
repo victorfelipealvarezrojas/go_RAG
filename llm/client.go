@@ -20,14 +20,22 @@ type Client struct {
 }
 
 func New(cfg config.Config) *Client {
+	return NewClient(cfg, cfg.BaseUrl, cfg.ApiKey)
+}
+
+func NewEmbedder(cfg config.Config) *Client {
+	return NewClient(cfg, cfg.EmbeddingBaseURL, cfg.EmbeddingAPIKey)
+}
+
+func NewClient(cfg config.Config, baseURL, apiKey string) *Client {
 	opts := []option.RequestOption{}
 
-	if cfg.BaseUrl != "" {
-		opts = append(opts, option.WithBaseURL(cfg.BaseUrl))
+	if baseURL != "" {
+		opts = append(opts, option.WithBaseURL(baseURL))
 	}
 
-	if cfg.ApiKey != "" {
-		opts = append(opts, option.WithAPIKey(cfg.ApiKey))
+	if apiKey != "" {
+		opts = append(opts, option.WithAPIKey(apiKey))
 	}
 
 	return &Client{

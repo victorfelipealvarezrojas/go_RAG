@@ -20,7 +20,7 @@ func RunREPL(ctx context.Context, client *llm.Client, opts Options) error {
 	in := bufio.NewScanner(os.Stdin)
 	in.Buffer(make([]byte, 0, 64*1024), 1024*1024)
 
-	history, err := seedHistory(opts.SysdtemPromptFile)
+	history, err := seedHistory(opts.SysdtemPromptFile) // carga promp sistema
 	if err != nil {
 		return err
 	}
@@ -52,7 +52,7 @@ func RunREPL(ctx context.Context, client *llm.Client, opts Options) error {
 		spin := startSpinner("Thinking...")
 		var stopOnce sync.Once
 		reply, err := client.ChatStream(ctx, history, func(s string) {
-			stopOnce.Do(spin.StopChan)
+			stopOnce.Do(spin.StopChan) // bloqueo
 			fmt.Print(s)
 		})
 
@@ -103,7 +103,12 @@ func startSpinner(label string) *spinner {
 }
 
 func (s *spinner) StopChan() {
-	s.once.Do(func() { close(s.stop) })
+	s.once.Do(
+		func() {
+			close(s.stop)
+		},
+	)
+
 	<-s.done // Espera a que la goroutine del spinner termine antes de continuar. (bloquea la ejecución hasta que el spinner haya terminado de imprimir y limpiar la línea en la terminal).
 }
 
