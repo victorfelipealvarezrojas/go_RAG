@@ -19,7 +19,7 @@ func (c *Client) Ember(ctx context.Context, texts []string) ([][]float32, error)
 	}
 
 	resp, err := c.sdk.Embeddings.New(ctx, openai.EmbeddingNewParams{
-		Model: c.cfg.Model,
+		Model: c.cfg.EmbeddingModel,
 		Input: openai.EmbeddingNewParamsInputUnion{
 			OfArrayOfStrings: texts,
 		},

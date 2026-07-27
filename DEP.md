@@ -6,6 +6,7 @@
 | Dependencia | Versión | Para qué se usa |
 | --- | --- | --- |
 | github.com/joho/godotenv | v1.5.1 | Permite cargar variables de entorno desde un archivo .env, lo cual es útil para configurar claves API, URLs y otros valores sensibles sin hardcodearlos en el código. |
+| github.com/fsnotify/fsnotify | latest | Biblioteca para observar cambios en el sistema de archivos y reaccionar a eventos como creación, modificación o eliminación de archivos y directorios. |
 | github.com/openai/openai-go/v3 | v3.41.0 | Proporciona el cliente oficial de OpenAI para Go, y se usa para interactuar con la API de modelos de texto y completions desde la aplicación. |
 | github.com/jackc/pgx/v5 | v5.10.0 | Driver de PostgreSQL para Go. Proporciona acceso a la base de datos PostgreSQL desde la aplicación. |
 | github.com/jackc/pgx/v5/pgxpool | v5.10.0 | Pool de conexiones para PostgreSQL. Permite manejar múltiples conexiones de manera eficiente. |
@@ -17,3 +18,4 @@
 | golang.org/x/text | v0.29.0 | Paquete estándar de Go para manejo de texto y codificación Unicode. |
 
 
+ 

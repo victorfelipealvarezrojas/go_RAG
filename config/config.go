@@ -8,17 +8,28 @@ import (
 )
 
 type Config struct {
-	BaseUrl          string
-	ApiKey           string
-	Model            string
+	// URL base del proveedor LLM (compatible OpenAI: OpenAI, Groq, Ollama, etc.)
+	BaseUrl string
+	// Clave de API para autenticar contra el proveedor LLM
+	ApiKey string
+	// Nombre del modelo de chat/completions (ej. "gpt-4o-mini", "llama-3.1-70b")
+	Model string
+	// Ruta al archivo con el system prompt que se inyecta en cada conversación
 	SystemPromptFile string
-	DatabaseURL      string
-	EmbeddingDim     int
+	// Cadena de conexión a Postgres con pgvector (ej. "postgres://user:pass@host:5432/db")
+	DatabaseURL string
+	// Dimensión de los vectores de embedding; debe coincidir con el modelo y con la columna vector(N) en la tabla
+	EmbeddingDim int
+	// URL base del proveedor de embeddings (puede ser distinto al del LLM: ej. LLM en Groq, embeddings en OpenAI)
 	EmbeddingBaseURL string
-	EmbeddingAPIKey  string
-	EmbeddingModel   string
-	IngestDir        string
-	ProcessedDir     string
+	// Clave de API para el proveedor de embeddings
+	EmbeddingAPIKey string
+	// Nombre del modelo de embeddings (ej. "text-embedding-3-small" → 1536 dims)
+	EmbeddingModel string
+	// Directorio donde se leen los documentos crudos a indexar
+	IngestDir string
+	// Directorio donde se mueven los documentos una vez procesados (evita reindexar en la siguiente corrida)
+	ProcessedDir string
 }
 
 func Load() Config {
@@ -48,7 +59,7 @@ func Load() Config {
 	}
 
 	if cfg.EmbeddingDim == 0 {
-		cfg.EmbeddingDim = 768
+		cfg.EmbeddingDim = 1536
 	}
 
 	if cfg.EmbeddingBaseURL == "" {

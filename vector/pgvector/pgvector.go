@@ -155,7 +155,7 @@ func (s *Store) Query(ctx context.Context, embedding []float32, topK int) ([]vec
 
 	// Query para obtener los documentos más similares al embedding dado, ordenados por distancia (similaridad) ascendente.
 	stmt := `
-		SELECT id, content, metadata, embedding <=> $1 AS distane
+		SELECT id, content, metadata, embedding <=> $1 AS distance
 		FROM documents
 		ORDER BY embedding <=> $1
 		LIMIT $2

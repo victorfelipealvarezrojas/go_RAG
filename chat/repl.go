@@ -60,7 +60,7 @@ func RunREPL(ctx context.Context, client *llm.Client, opts Options) error {
 		fmt.Println()
 
 		if err != nil {
-			fmt.Println(os.Stderr, "Error: ", err)
+			fmt.Fprintln(os.Stderr, "Error: ", err)
 			history = history[:len(history)-1] // Eliminar el ultimo mensaje de usuario en caso de error
 			continue
 		}

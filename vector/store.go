@@ -2,10 +2,19 @@ package vector
 
 import "context"
 
+// Document representa una unidad indexable en el vector store: típicamente
+// un chunk de texto (no el archivo completo) con su embedding asociado y
+// metadata arbitraria para filtrado y trazabilidad.
 type Document struct {
-	ID        string
-	Content   string
-	Metadata  map[string]string
+	// ID identificador único del documento/chunk (hash del contenido, UUID, o path+offset).
+	ID string
+	// Content texto plano que fue embeddeado; es lo que se retorna al LLM en la fase de augment.
+	Content string
+	// Metadata pares clave/valor arbitrarios (source, chunk_index, timestamp, etc.);
+	// se persiste como jsonb en Postgres y sirve para filtrar en Query o para borrar por fuente.
+	Metadata map[string]string
+	// Embedding representación vectorial del Content generada por el modelo de embeddings;
+	// su longitud debe coincidir con la dimensión declarada en la columna vector(N) del store.
 	Embedding []float32
 }
 
