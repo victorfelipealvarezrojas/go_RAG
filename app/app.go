@@ -8,6 +8,7 @@ import (
 	"rag-course/config"
 	"rag-course/ingest"
 	"rag-course/llm"
+	"rag-course/rag"
 	"rag-course/vector"
 	"rag-course/vector/pgvector"
 	"sync"
@@ -47,10 +48,18 @@ func Run(parent context.Context, cfg config.Config) error {
 		logger.Printf("vector store ready")
 	}
 
+	var retriever *rag.Retriever
+	if store != nil {
+		retriever = rag.NewRetriever(embeder, store, rag.Option{
+			TopK:     5,
+			Rewriter: rag.NewRewriter(client),
+		})
+	}
+
 	// RUNREPL (Read-Eval-Print Loop) se encarga de iniciar un bucle interactivo en la terminal,
 	// donde el usuario puede ingresar mensajes y recibir respuestas generadas por el modelo de lenguaje.
 	// Se le pasa el contexto, el cliente de LLM y las opciones de configuración, incluyendo la ruta al archivo de prompt del sistema.
-	replErr := chat.RunREPL(ctx, client, chat.Options{
+	replErr := chat.RunREPL(ctx, client, retriever, chat.Options{
 		SysdtemPromptFile: cfg.SystemPromptFile,
 	})
 

@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"os"
 	"rag-course/llm"
+	"rag-course/rag"
 	"strings"
 	"sync"
 	"time"
@@ -16,7 +17,7 @@ type Options struct {
 	SysdtemPromptFile string
 }
 
-func RunREPL(ctx context.Context, client *llm.Client, opts Options) error {
+func RunREPL(ctx context.Context, client *llm.Client, retriever *rag.Retriever, opts Options) error {
 	in := bufio.NewScanner(os.Stdin)
 	in.Buffer(make([]byte, 0, 64*1024), 1024*1024)
 
@@ -49,9 +50,21 @@ func RunREPL(ctx context.Context, client *llm.Client, opts Options) error {
 		}
 
 		history = append(history, llm.Message{Role: "user", Content: input})
+
+		turn := history
+		if retriever != nil {
+			contextText, retErr := retriever.Retrieve(ctx, history)
+			if retErr != nil {
+				fmt.Fprintln(os.Stderr, "retrieval error: ", retErr)
+			} else if contextText != "" {
+				// build a turn
+				turn = withLineContext(history, contextText)
+			}
+		}
+
 		spin := startSpinner("Thinking...")
 		var stopOnce sync.Once
-		reply, err := client.ChatStream(ctx, history, func(s string) {
+		reply, err := client.ChatStream(ctx, turn, func(s string) {
 			stopOnce.Do(spin.StopChan) // bloqueo
 			fmt.Print(s)
 		})
@@ -67,6 +80,24 @@ func RunREPL(ctx context.Context, client *llm.Client, opts Options) error {
 
 		history = append(history, reply)
 	}
+}
+
+func withLineContext(history []llm.Message, contextText string) []llm.Message {
+	if len(history) == 0 || contextText == "" {
+		return history
+	}
+
+	last := history[len(history)-1]
+	if last.Role != "user" {
+		return history
+	}
+	out := make([]llm.Message, len(history))
+	copy(out, history)
+	out[len(out)-1] = llm.Message{
+		Role:    "user",
+		Content: contextText + "\n\n---question---\n\n" + last.Content,
+	}
+	return out
 }
 
 type spinner struct {
